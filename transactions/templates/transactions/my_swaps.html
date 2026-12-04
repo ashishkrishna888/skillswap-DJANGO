@@ -1,0 +1,475 @@
+{% extends 'base.html' %}
+
+{% block title %}My Swaps Dashboard - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header Section -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h1 class="h2 fw-bold mb-1">MY SWAPS &amp; TIME-BANK DASHBOARD</h1>
+            <p class="text-muted fw-semibold mb-0">Track incoming requests, manage active escrow commitments, and inspect your double-entry ledger.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a href="{% url 'listings:browse' %}" class="btn btn-neo-white btn-sm">
+                <i class="bi bi-search me-1"></i>BROWSE SKILLS
+            </a>
+            <a href="{% url 'listings:create' %}" class="btn btn-neo-yellow btn-sm">
+                <i class="bi bi-plus-circle-fill me-1"></i>POST A SKILL
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Stats Row -->
+    <div class="row g-3 mb-4">
+        <!-- Available Balance -->
+        <div class="col-md-4">
+            <div class="neo-card p-3 d-flex align-items-center" style="background-color: var(--neo-yellow);">
+                <div class="p-3 bg-white border border-2 border-dark rounded-3 me-3" style="box-shadow: 2px 2px 0px #111111;">
+                    <i class="bi bi-clock-history fs-3 text-dark"></i>
+                </div>
+                <div>
+                    <span class="text-uppercase small fw-bold text-dark d-block font-mono">AVAILABLE BALANCE</span>
+                    <span class="fs-3 fw-bold text-dark font-mono">{{ user.time_credits }} HRS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Escrow Balance -->
+        <div class="col-md-4">
+            <div class="neo-card p-3 d-flex align-items-center" style="background-color: var(--neo-lilac);">
+                <div class="p-3 bg-white border border-2 border-dark rounded-3 me-3" style="box-shadow: 2px 2px 0px #111111;">
+                    <i class="bi bi-shield-lock-fill fs-3 text-dark"></i>
+                </div>
+                <div>
+                    <span class="text-uppercase small fw-bold text-dark d-block font-mono">CREDITS IN ESCROW</span>
+                    <span class="fs-3 fw-bold text-dark font-mono">{{ escrow_credits }} HRS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Completed Swaps -->
+        <div class="col-md-4">
+            <div class="neo-card p-3 d-flex align-items-center" style="background-color: var(--neo-mint);">
+                <div class="p-3 bg-white border border-2 border-dark rounded-3 me-3" style="box-shadow: 2px 2px 0px #111111;">
+                    <i class="bi bi-patch-check-fill fs-3 text-dark"></i>
+                </div>
+                <div>
+                    <span class="text-uppercase small fw-bold text-dark d-block font-mono">COMPLETED SWAPS</span>
+                    <span class="fs-3 fw-bold text-dark font-mono">{{ completed_swaps_count }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chunky Neobrutalist Tabs -->
+    <ul class="nav nav-pills-neo mb-4" id="dashboardTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active d-flex align-items-center gap-2" id="incoming-tab" data-bs-toggle="tab" data-bs-target="#incoming" type="button" role="tab">
+                <i class="bi bi-inbox-fill"></i>
+                <span>INCOMING REQUESTS</span>
+                {% if pending_incoming_count > 0 %}
+                    <span class="badge-neo badge-neo-coral font-mono py-0 px-2" style="font-size: 0.75rem;">{{ pending_incoming_count }}</span>
+                {% endif %}
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link d-flex align-items-center gap-2" id="outgoing-tab" data-bs-toggle="tab" data-bs-target="#outgoing" type="button" role="tab">
+                <i class="bi bi-send-fill"></i>
+                <span>OUTGOING REQUESTS</span>
+                <span class="badge-neo badge-neo-white font-mono py-0 px-2" style="font-size: 0.75rem;">{{ outgoing_swaps.count }}</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link d-flex align-items-center gap-2" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab">
+                <i class="bi bi-journal-check"></i>
+                <span>CREDIT HISTORY</span>
+                <span class="badge-neo badge-neo-white font-mono py-0 px-2" style="font-size: 0.75rem;">{{ transactions.count }}</span>
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Contents -->
+    <div class="tab-content" id="dashboardTabsContent">
+        <!-- TAB 1: Incoming Requests -->
+        <div class="tab-pane fade show active" id="incoming" role="tabpanel">
+            {% if incoming_swaps %}
+                <div class="d-flex flex-column gap-4">
+                    {% for swap in incoming_swaps %}
+                        <div class="neo-card p-4">
+                            <!-- Top row: Status + Timestamp -->
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom border-2 border-dark">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="font-heading fw-bold fs-6">Swap #{{ swap.pk }}</span>
+                                    <span class="text-muted small font-mono">&bull; {{ swap.created_at|timesince }} ago</span>
+                                </div>
+                                <div>
+                                    {% if swap.status == 'PENDING' %}
+                                        <span class="badge-neo badge-neo-amber">
+                                            <i class="bi bi-clock me-1"></i>PENDING YOUR ACCEPTANCE
+                                        </span>
+                                    {% elif swap.status == 'ACCEPTED' %}
+                                        <span class="badge-neo badge-neo-lilac">
+                                            <i class="bi bi-shield-lock me-1"></i>ACCEPTED &bull; IN ESCROW
+                                        </span>
+                                    {% elif swap.status == 'COMPLETED' %}
+                                        <span class="badge-neo badge-neo-mint">
+                                            <i class="bi bi-check-circle-fill me-1"></i>COMPLETED
+                                        </span>
+                                    {% elif swap.status == 'DECLINED' %}
+                                        <span class="badge-neo badge-neo-white">
+                                            DECLINED
+                                        </span>
+                                    {% elif swap.status == 'DISPUTED' %}
+                                        <span class="badge-neo badge-neo-coral">
+                                            <i class="bi bi-exclamation-triangle-fill me-1"></i>DISPUTED
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Details Row -->
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-5">
+                                    <span class="small text-uppercase fw-bold text-muted d-block font-mono">Requested Skill</span>
+                                    <a href="{% url 'listings:detail' swap.listing.pk %}" class="fw-bold fs-6 text-dark text-decoration-none">
+                                        {{ swap.listing.title }}
+                                    </a>
+                                </div>
+                                <div class="col-md-3">
+                                    <span class="small text-uppercase fw-bold text-muted d-block font-mono">From Member</span>
+                                    <a href="{% url 'users:profile_detail' swap.requester.username %}" class="fw-bold text-dark text-decoration-underline">
+                                        <i class="bi bi-person-circle me-1"></i>{{ swap.requester.username }}
+                                    </a>
+                                </div>
+                                <div class="col-md-4">
+                                    <span class="small text-uppercase fw-bold text-muted d-block font-mono">Credits to Earn</span>
+                                    <span class="fw-bold fs-5 font-mono text-dark" style="background-color: var(--neo-mint); padding: 0.1rem 0.5rem; border: 1.5px solid #111; border-radius: 4px; box-shadow: 2px 2px 0px #111;">
+                                        +{{ swap.hours }} HRS ({{ swap.hours }} Credit{{ swap.hours|pluralize }})
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Message Box -->
+                            <div class="neo-card p-3 mb-3 bg-light">
+                                <strong class="text-dark d-block mb-1 font-heading small">Message from {{ swap.requester.username }}:</strong>
+                                <span class="text-dark">{{ swap.message }}</span>
+                            </div>
+
+                            <!-- Helper Note on Status -->
+                            {% if swap.status == 'PENDING' %}
+                                <div class="alert alert-warning py-2 px-3 small d-flex align-items-center mb-3">
+                                    <i class="bi bi-info-circle-fill me-2 fs-6"></i>
+                                    <span>Accepting will immediately deduct <strong>{{ swap.hours }} credit(s)</strong> from {{ swap.requester.username }} into atomic escrow.</span>
+                                </div>
+                            {% elif swap.status == 'ACCEPTED' %}
+                                <div class="alert alert-info py-2 px-3 small d-flex flex-wrap justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <i class="bi bi-shield-check me-2"></i>
+                                        Credits are held in atomic escrow until both users confirm completion.
+                                    </div>
+                                    <div class="d-flex gap-2 mt-2 mt-md-0">
+                                        <span class="badge-neo {% if swap.provider_confirmed %}badge-neo-mint{% else %}badge-neo-white{% endif %}">
+                                            You: {% if swap.provider_confirmed %}CONFIRMED{% else %}PENDING{% endif %}
+                                        </span>
+                                        <span class="badge-neo {% if swap.requester_confirmed %}badge-neo-mint{% else %}badge-neo-white{% endif %}">
+                                            Requester: {% if swap.requester_confirmed %}CONFIRMED{% else %}PENDING{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <!-- Action Buttons -->
+                            <div class="d-flex flex-wrap justify-content-end align-items-center gap-2 border-top border-2 border-dark pt-3">
+                                {% if swap.status == 'PENDING' %}
+                                    <form method="post" action="{% url 'transactions:accept_swap' swap.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-neo-mint btn-sm px-3">
+                                            <i class="bi bi-check-lg me-1"></i>ACCEPT
+                                        </button>
+                                    </form>
+                                    <form method="post" action="{% url 'transactions:decline_swap' swap.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-neo-coral btn-sm px-3">
+                                            <i class="bi bi-x-lg me-1"></i>DECLINE
+                                        </button>
+                                    </form>
+                                {% elif swap.status == 'ACCEPTED' %}
+                                    {% if not swap.provider_confirmed %}
+                                        <form method="post" action="{% url 'transactions:complete_swap' swap.pk %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-neo-blue btn-sm px-3">
+                                                <i class="bi bi-patch-check-fill me-1"></i>MARK COMPLETED
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <button class="btn btn-neo-white btn-sm" disabled>
+                                            <i class="bi bi-check2-all me-1"></i>YOU CONFIRMED (WAITING ON REQUESTER)
+                                        </button>
+                                    {% endif %}
+
+                                    <form method="post" action="{% url 'transactions:dispute_swap' swap.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-neo-coral btn-sm px-3" title="Flag dispute for admin review">
+                                            <i class="bi bi-flag me-1"></i>REPORT ISSUE
+                                        </button>
+                                    </form>
+                                    <form method="post" action="{% url 'transactions:decline_swap' swap.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-neo-white btn-sm px-3">
+                                            CANCEL &amp; REFUND
+                                        </button>
+                                    </form>
+                                {% elif swap.status == 'COMPLETED' %}
+                                    {% if not swap.review %}
+                                        <a href="{% url 'transactions:leave_review' swap.pk %}" class="btn btn-neo-yellow btn-sm">
+                                            <i class="bi bi-star-fill me-1"></i>LEAVE REVIEW
+                                        </a>
+                                    {% else %}
+                                        <span class="badge-neo badge-neo-yellow py-2 px-3">
+                                            <i class="bi bi-star-fill me-1"></i>REVIEWED ({{ swap.review.rating }}/5)
+                                        </span>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="neo-card text-center p-5">
+                    <i class="bi bi-inbox display-4 mb-3 d-block text-dark"></i>
+                    <h4 class="fw-bold mb-2">No Incoming Requests</h4>
+                    <p class="text-muted fw-semibold col-md-6 mx-auto mb-4">
+                        When other members request assistance on your listings, they will show up here.
+                    </p>
+                    <a href="{% url 'listings:create' %}" class="btn btn-neo-yellow">POST A SKILL TO OFFER</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- TAB 2: Outgoing Requests -->
+        <div class="tab-pane fade" id="outgoing" role="tabpanel">
+            {% if outgoing_swaps %}
+                <div class="d-flex flex-column gap-4">
+                    {% for swap in outgoing_swaps %}
+                        <div class="neo-card p-4">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom border-2 border-dark">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="font-heading fw-bold fs-6">PROPOSAL #{{ swap.pk }}</span>
+                                    <span class="text-muted small font-mono">&bull; Sent {{ swap.created_at|timesince }} ago</span>
+                                </div>
+                                <div>
+                                    {% if swap.status == 'PENDING' %}
+                                        <span class="badge-neo badge-neo-amber">
+                                            <i class="bi bi-hourglass-split me-1"></i>PENDING PROVIDER ACCEPTANCE
+                                        </span>
+                                    {% elif swap.status == 'ACCEPTED' %}
+                                        <span class="badge-neo badge-neo-lilac">
+                                            <i class="bi bi-shield-lock me-1"></i>ACCEPTED &bull; IN ESCROW
+                                        </span>
+                                    {% elif swap.status == 'COMPLETED' %}
+                                        <span class="badge-neo badge-neo-mint">
+                                            <i class="bi bi-check-circle-fill me-1"></i>COMPLETED
+                                        </span>
+                                    {% elif swap.status == 'DECLINED' %}
+                                        <span class="badge-neo badge-neo-white">
+                                            DECLINED / CANCELLED
+                                        </span>
+                                    {% elif swap.status == 'DISPUTED' %}
+                                        <span class="badge-neo badge-neo-coral">
+                                            <i class="bi bi-exclamation-triangle-fill me-1"></i>DISPUTED
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-5">
+                                    <span class="small text-uppercase fw-bold text-muted d-block font-mono">Requested Skill</span>
+                                    <a href="{% url 'listings:detail' swap.listing.pk %}" class="fw-bold fs-6 text-dark text-decoration-none">
+                                        {{ swap.listing.title }}
+                                    </a>
+                                </div>
+                                <div class="col-md-3">
+                                    <span class="small text-uppercase fw-bold text-muted d-block font-mono">Provider</span>
+                                    <a href="{% url 'users:profile_detail' swap.provider.username %}" class="fw-bold text-dark text-decoration-underline">
+                                        <i class="bi bi-person-circle me-1"></i>{{ swap.provider.username }}
+                                    </a>
+                                </div>
+                                <div class="col-md-4">
+                                    <span class="small text-uppercase fw-bold text-muted d-block font-mono">Pledged Credits</span>
+                                    <span class="fw-bold fs-5 font-mono text-dark" style="background-color: var(--neo-yellow); padding: 0.1rem 0.5rem; border: 1.5px solid #111; border-radius: 4px; box-shadow: 2px 2px 0px #111;">
+                                        {{ swap.hours }} HRS ({{ swap.hours }} Credit{{ swap.hours|pluralize }})
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="neo-card p-3 mb-3 bg-light">
+                                <strong class="text-dark d-block mb-1 font-heading small">Your Proposal:</strong>
+                                <span class="text-dark">{{ swap.message }}</span>
+                            </div>
+
+                            <!-- Helper Note on Status -->
+                            {% if swap.status == 'PENDING' %}
+                                <div class="alert alert-warning py-2 px-3 small d-flex align-items-center mb-3">
+                                    <i class="bi bi-clock-history me-2 fs-6"></i>
+                                    <span>Waiting for <strong>{{ swap.provider.username }}</strong> to accept. Your credits remain in your balance until accepted.</span>
+                                </div>
+                            {% elif swap.status == 'ACCEPTED' %}
+                                <div class="alert alert-info py-2 px-3 small d-flex flex-wrap justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <i class="bi bi-shield-check me-2"></i>
+                                        Credits are held in atomic escrow until both users confirm completion.
+                                    </div>
+                                    <div class="d-flex gap-2 mt-2 mt-md-0">
+                                        <span class="badge-neo {% if swap.requester_confirmed %}badge-neo-mint{% else %}badge-neo-white{% endif %}">
+                                            You: {% if swap.requester_confirmed %}CONFIRMED{% else %}PENDING{% endif %}
+                                        </span>
+                                        <span class="badge-neo {% if swap.provider_confirmed %}badge-neo-mint{% else %}badge-neo-white{% endif %}">
+                                            Provider: {% if swap.provider_confirmed %}CONFIRMED{% else %}PENDING{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <!-- Action Buttons -->
+                            <div class="d-flex flex-wrap justify-content-end align-items-center gap-2 border-top border-2 border-dark pt-3">
+                                {% if swap.status == 'PENDING' %}
+                                    <form method="post" action="{% url 'transactions:decline_swap' swap.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-neo-coral btn-sm px-3">
+                                            CANCEL PROPOSAL
+                                        </button>
+                                    </form>
+                                {% elif swap.status == 'ACCEPTED' %}
+                                    {% if not swap.requester_confirmed %}
+                                        <form method="post" action="{% url 'transactions:complete_swap' swap.pk %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-neo-blue btn-sm px-3">
+                                                <i class="bi bi-patch-check-fill me-1"></i>MARK COMPLETED
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <button class="btn btn-neo-white btn-sm" disabled>
+                                            <i class="bi bi-check2-all me-1"></i>YOU CONFIRMED (WAITING ON PROVIDER)
+                                        </button>
+                                    {% endif %}
+
+                                    <form method="post" action="{% url 'transactions:dispute_swap' swap.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-neo-coral btn-sm px-3" title="Flag dispute for admin review">
+                                            <i class="bi bi-flag me-1"></i>REPORT ISSUE
+                                        </button>
+                                    </form>
+                                    <form method="post" action="{% url 'transactions:decline_swap' swap.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-neo-white btn-sm px-3">
+                                            CANCEL &amp; RECLAIM ESCROW
+                                        </button>
+                                    </form>
+                                {% elif swap.status == 'COMPLETED' %}
+                                    {% if not swap.review %}
+                                        <a href="{% url 'transactions:leave_review' swap.pk %}" class="btn btn-neo-yellow btn-sm">
+                                            <i class="bi bi-star-fill me-1"></i>LEAVE REVIEW
+                                        </a>
+                                    {% else %}
+                                        <span class="badge-neo badge-neo-yellow py-2 px-3">
+                                            <i class="bi bi-star-fill me-1"></i>REVIEWED ({{ swap.review.rating }}/5)
+                                        </span>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="neo-card text-center p-5">
+                    <i class="bi bi-send display-4 mb-3 d-block text-dark"></i>
+                    <h4 class="fw-bold mb-2">No Outgoing Proposals</h4>
+                    <p class="text-muted fw-semibold col-md-6 mx-auto mb-4">
+                        You have not proposed any skill exchanges yet. Browse our skills board to find someone to learn from!
+                    </p>
+                    <a href="{% url 'listings:list' %}" class="btn btn-neo-yellow">BROWSE SKILLS</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- TAB 3: Credit History Ledger -->
+        <div class="tab-pane fade" id="history" role="tabpanel">
+            <div class="neo-card p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom border-2 border-dark gap-2">
+                    <h5 class="fw-bold mb-0">DOUBLE-ENTRY CREDIT HISTORY</h5>
+                    <span class="badge-neo badge-neo-mint">
+                        <i class="bi bi-shield-check me-1"></i>VERIFIED LEDGER
+                    </span>
+                </div>
+
+                {% if transactions %}
+                    <div class="table-responsive">
+                        <table class="table-neo w-100 mb-0 font-mono small">
+                            <thead>
+                                <tr>
+                                    <th>TIMESTAMP</th>
+                                    <th>TRANSFER TYPE</th>
+                                    <th>COUNTERPARTY</th>
+                                    <th>LINKED SKILL</th>
+                                    <th>AMOUNT</th>
+                                    <th>NET BALANCE</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tx in transactions %}
+                                    <tr>
+                                        <td class="text-dark">{{ tx.timestamp|date:"M d, Y H:i" }}</td>
+                                        <td>
+                                            {% if tx.sender == user %}
+                                                <span class="badge-neo badge-neo-coral py-1 px-2" style="font-size: 0.7rem;">CREDIT SPENT</span>
+                                            {% else %}
+                                                <span class="badge-neo badge-neo-mint py-1 px-2" style="font-size: 0.7rem;">CREDIT EARNED</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="fw-bold text-dark font-sans">
+                                                {% if tx.sender == user %}
+                                                    To: {{ tx.receiver.username }}
+                                                {% else %}
+                                                    From: {{ tx.sender.username }}
+                                                {% endif %}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if tx.swap_request and tx.swap_request.listing %}
+                                                <a href="{% url 'listings:detail' tx.swap_request.listing.pk %}" class="text-dark fw-bold text-decoration-underline font-sans">
+                                                    {{ tx.swap_request.listing.title|truncatechars:35 }}
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted">N/A</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="fw-bold text-dark">{{ tx.amount }} HRS</td>
+                                        <td>
+                                            {% if tx.sender == user %}
+                                                <span class="fw-bold text-danger">-{{ tx.amount }} HRS</span>
+                                            {% else %}
+                                                <span class="fw-bold text-success">+{{ tx.amount }} HRS</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-receipt-cutoff display-4 text-dark mb-2 d-block"></i>
+                        <h5 class="fw-bold text-dark">No Completed Transactions Yet</h5>
+                        <p class="small text-muted fw-semibold mb-0">
+                            Completed skill exchanges and escrow transfers will be logged here.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

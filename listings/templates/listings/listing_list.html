@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Skills &bull; SkillSwap Marketplace{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header Section -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <div class="d-inline-flex mb-1">
+                <span class="badge-neo badge-neo-yellow">COMMUNITY MARKETPLACE</span>
+            </div>
+            <h1 class="h2 fw-bold text-uppercase mb-0">Browse Skills &amp; Services</h1>
+        </div>
+        <div>
+            {% if user.is_authenticated %}
+                <a href="{% url 'listings:create' %}" class="btn btn-neo-yellow">
+                    <i class="bi bi-plus-circle-fill me-1"></i>POST A SKILL
+                </a>
+            {% else %}
+                <a href="{% url 'users:register' %}" class="btn btn-neo-yellow">
+                    <i class="bi bi-stars me-1"></i>JOIN TO SWAP
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Stark White Filter Toolbar Container -->
+    <div class="neo-card p-3 p-md-4 mb-4 bg-white">
+        <form method="get" class="row g-3 align-items-end">
+            <!-- Keyword Search -->
+            <div class="col-lg-4 col-md-12">
+                <label class="form-label">Keyword Search</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-2 border-dark border-end-0 text-dark fw-bold"><i class="bi bi-search"></i></span>
+                    {{ filter.form.q }}
+                </div>
+            </div>
+
+            <!-- Category Dropdown -->
+            <div class="col-lg-3 col-md-4">
+                <label class="form-label">Category</label>
+                {{ filter.form.category }}
+            </div>
+
+            <!-- Listing Type Dropdown -->
+            <div class="col-lg-3 col-md-4">
+                <label class="form-label">Listing Type</label>
+                {{ filter.form.listing_type }}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="col-lg-2 col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-neo-blue w-100">
+                    <i class="bi bi-funnel-fill me-1"></i>FILTER
+                </button>
+                <a href="{% url 'listings:list' %}" class="btn btn-neo-white px-3" title="Reset Filters">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Count Indicator -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="font-mono small text-muted">
+            FOUND <strong class="text-dark">{{ total_count }}</strong> LISTING{{ total_count|pluralize|upper }}
+        </span>
+    </div>
+
+    <!-- 3-Column Responsive Neobrutalist Grid -->
+    {% if listings %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
+            {% for listing in listings %}
+                <div class="col">
+                    <div class="neo-card neo-card-hover h-100 p-4 d-flex flex-column bg-white">
+                        <!-- Top Bar: Semantic Badge + Category Tag -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            {% if listing.listing_type == 'OFFER' %}
+                                <span class="badge-neo badge-neo-mint">
+                                    <i class="bi bi-gift-fill me-1"></i>OFFERING
+                                </span>
+                            {% else %}
+                                <span class="badge-neo badge-neo-amber">
+                                    <i class="bi bi-mortarboard-fill me-1"></i>REQUESTING
+                                </span>
+                            {% endif %}
+                            <span class="badge-neo badge-neo-white">
+                                {{ listing.category }}
+                            </span>
+                        </div>
+
+                        <!-- Body: Bold Title + Clamped Description -->
+                        <h5 class="fw-bold mb-2">
+                            <a href="{% url 'listings:detail' listing.pk %}" class="text-dark text-decoration-none">
+                                {{ listing.title }}
+                            </a>
+                        </h5>
+                        <p class="small text-muted mb-4 flex-grow-1 clamp-2">
+                            {{ listing.description }}
+                        </p>
+
+                        <!-- Footer Pinned to Bottom -->
+                        <div class="border-top border-2 border-dark pt-3 d-flex align-items-center justify-content-between mt-auto">
+                            <div class="d-flex align-items-center">
+                                {% if listing.user.profile_pic %}
+                                    <img src="{{ listing.user.profile_pic.url }}" alt="{{ listing.user.username }}" class="rounded-circle me-2 border border-2 border-dark" width="28" height="28" style="object-fit: cover;">
+                                {% else %}
+                                    <div class="rounded-circle bg-warning border border-2 border-dark text-dark d-flex align-items-center justify-content-center me-2 font-mono" style="width: 28px; height: 28px; font-weight: 700; font-size: 0.75rem;">
+                                        {{ listing.user.username|make_list|first|upper }}
+                                    </div>
+                                {% endif %}
+                                <a href="{% url 'users:profile_detail' listing.user.username %}" class="small font-mono fw-bold text-dark text-decoration-none">
+                                    {{ listing.user.username }}
+                                </a>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge-neo badge-neo-yellow font-mono">
+                                    {{ listing.estimated_hours }} HR{{ listing.estimated_hours|pluralize }}
+                                </span>
+                                <a href="{% url 'listings:detail' listing.pk %}" class="btn btn-neo-white btn-sm py-1 px-2" title="View details">
+                                    <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+            <nav aria-label="Listings navigation" class="mt-4">
+                <ul class="pagination justify-content-center gap-1">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link btn btn-neo-white btn-sm" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Prev</a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link btn btn-neo-black btn-sm">{{ num }}</span>
+                            </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link btn btn-neo-white btn-sm" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link btn btn-neo-white btn-sm" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+
+    {% else %}
+        <!-- Centered Empty State Box -->
+        <div class="neo-card text-center p-5 bg-white">
+            <div class="py-4">
+                <div class="d-inline-flex p-3 rounded-circle bg-warning border border-2 border-dark mb-3" style="box-shadow: 3px 3px 0px #111111; font-size: 2rem;">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h3 class="fw-bold text-uppercase mb-2">No Matching Skills Found</h3>
+                <p class="text-muted small col-md-6 mx-auto mb-4">
+                    There are no active listings matching your current filter criteria. Try clearing your search parameters or post a new request!
+                </p>
+                <div class="d-flex justify-content-center gap-2">
+                    <a href="{% url 'listings:list' %}" class="btn btn-neo-white">CLEAR FILTERS</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'listings:create' %}" class="btn btn-neo-yellow">POST A SKILL</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

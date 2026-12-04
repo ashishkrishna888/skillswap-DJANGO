@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}
+    {% if form.instance.pk %}Edit Listing: {{ form.instance.title }}{% else %}Post a Skill Listing{% endif %} - SkillSwap
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="mx-auto" style="max-width: 640px;">
+        <div class="neo-card overflow-hidden">
+            <!-- Header Strip -->
+            <div class="neo-card-header-strip d-flex align-items-center gap-3" style="background-color: var(--neo-yellow);">
+                <div class="p-2 bg-white border border-2 border-dark rounded shadow-sm">
+                    <i class="bi bi-pencil-square fs-4 text-dark"></i>
+                </div>
+                <div>
+                    <h3 class="h4 fw-bold mb-0 text-dark">
+                        {% if form.instance.pk %}EDIT SKILL LISTING{% else %}POST A NEW SKILL{% endif %}
+                    </h3>
+                    <p class="small text-dark mb-0 fw-semibold">
+                        Share your expertise or request community help.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Form Body -->
+            <div class="p-4 p-md-5">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form|crispy }}
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top border-2 border-dark">
+                        {% if form.instance.pk %}
+                            <a href="{% url 'listings:detail' form.instance.pk %}" class="btn btn-neo-white">
+                                CANCEL
+                            </a>
+                        {% else %}
+                            <a href="{% url 'listings:list' %}" class="btn btn-neo-white">
+                                CANCEL
+                            </a>
+                        {% endif %}
+
+                        <button type="submit" class="btn btn-neo-yellow">
+                            <i class="bi bi-check-circle-fill me-1"></i>
+                            {% if form.instance.pk %}SAVE CHANGES{% else %}PUBLISH LISTING{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

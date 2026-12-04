@@ -1,0 +1,890 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+
+/* ==========================================================================
+   Design Tokens & Variables: Light Mode (:root - Default)
+   ========================================================================== */
+:root {
+    --bg-canvas: #FFFDF5;
+    --bg-pattern: rgba(17, 17, 17, 0.12);
+    --surface-card: #FFFFFF;
+    --surface-card-subtle: #F8FAFC;
+    --text-primary: #111111;
+    --text-muted: #64748B;
+    --border-color: #111111;
+    --shadow-color: #111111;
+    --border-width: 2.5px;
+    --shadow-card: 4px 4px 0px var(--shadow-color);
+    --shadow-btn: 3px 3px 0px var(--shadow-color);
+    --shadow-badge: 2px 2px 0px var(--shadow-color);
+
+    /* Accent Palette */
+    --neo-blue: #3B82F6;
+    --neo-yellow: #FFDE59;
+    --neo-mint: #6EE7B7;
+    --neo-amber: #FDE047;
+    --neo-coral: #FB7185;
+    --neo-lilac: #DDD6FE;
+    --neo-gray: #F3F4F6;
+
+    /* Legacy mapping for backward compatibility */
+    --bg-cream: var(--bg-canvas);
+    --surface-white: var(--surface-card);
+    --ink-black: var(--border-color);
+}
+
+/* ==========================================================================
+   Design Tokens & Variables: Dark Mode ([data-theme="dark"])
+   ========================================================================== */
+[data-theme="dark"] {
+    --bg-canvas: #10182b;
+    --bg-pattern: rgba(248, 250, 252, 0.14);
+    --surface-card: #1c283b;
+    --surface-card-subtle: #141f33;
+    --text-primary: #f8fafc;
+    --text-muted: #cbd5e1;
+    --border-color: #e2e8f0;
+    --shadow-color: #e2e8f0;
+    --border-width: 2.5px;
+    --shadow-card: 4px 4px 0px var(--shadow-color);
+    --shadow-btn: 3px 3px 0px var(--shadow-color);
+    --shadow-badge: 2px 2px 0px var(--shadow-color);
+
+    /* Accent Palette - Kept punchy & vibrant */
+    --neo-blue: #2f61b5;
+    --neo-yellow: #FFDE59;
+    --neo-mint: #6EE7B7;
+    --neo-amber: #FDE047;
+    --neo-coral: #FB7185;
+    --neo-lilac: #DDD6FE;
+    --neo-gray: #24344d;
+
+    /* Legacy mapping */
+    --bg-cream: var(--bg-canvas);
+    --surface-white: var(--surface-card);
+    --ink-black: var(--border-color);
+}
+
+/* ==========================================================================
+   Base Canvas & Typography
+   ========================================================================== */
+body {
+    background-color: var(--bg-canvas);
+    background-image: radial-gradient(var(--bg-pattern) 0.85px, transparent 0.85px);
+    background-size: 16px 16px;
+    color: var(--text-primary);
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    line-height: 1.5;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.025em;
+}
+
+.font-mono {
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+}
+
+/* ==========================================================================
+   Neobrutalist Cards & Panels
+   ========================================================================== */
+.neo-card {
+    background-color: var(--surface-card);
+    border: var(--border-width) solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: var(--shadow-card);
+    color: var(--text-primary);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.neo-card-hover:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px var(--shadow-color);
+}
+
+.neo-card-header-strip {
+    border-bottom: var(--border-width) solid var(--border-color);
+    padding: 1rem 1.25rem;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+}
+
+/* ==========================================================================
+   Tactile Buttons
+   ========================================================================== */
+.btn {
+    border: var(--border-width) solid var(--border-color) !important;
+    border-radius: 6px !important;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 0.55rem 1.25rem;
+    box-shadow: var(--shadow-btn);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px var(--shadow-color);
+}
+
+.btn:active {
+    transform: translate(2px, 2px) !important;
+    box-shadow: 1px 1px 0px var(--shadow-color) !important;
+}
+
+.btn-neo-yellow {
+    background-color: var(--neo-yellow) !important;
+    color: #111111 !important;
+}
+
+.btn-neo-blue {
+    background-color: var(--neo-blue) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-neo-mint {
+    background-color: var(--neo-mint) !important;
+    color: #111111 !important;
+}
+
+.btn-neo-coral {
+    background-color: var(--neo-coral) !important;
+    color: #111111 !important;
+}
+
+.btn-neo-lilac {
+    background-color: var(--neo-lilac) !important;
+    color: #111111 !important;
+}
+
+.btn-neo-white {
+    background-color: #FFFFFF !important;
+    color: #111111 !important;
+}
+
+[data-theme="dark"] .btn-neo-white {
+    background-color: var(--surface-card) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .btn-neo-white:hover {
+    background-color: #24344d !important;
+    color: #FFFFFF !important;
+}
+
+.btn-neo-black {
+    background-color: #111111 !important;
+    color: #FFFFFF !important;
+}
+
+/* Theme Toggle Button */
+.btn-neo-toggle {
+    background-color: var(--surface-card) !important;
+    color: var(--text-primary) !important;
+    border: var(--border-width) solid var(--border-color) !important;
+    box-shadow: var(--shadow-btn) !important;
+    border-radius: 6px !important;
+    width: 38px;
+    height: 38px;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-neo-toggle:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px var(--shadow-color) !important;
+    background-color: var(--neo-yellow) !important;
+    color: #111111 !important;
+}
+
+.btn-neo-toggle:active {
+    transform: translate(2px, 2px) !important;
+    box-shadow: 1px 1px 0px var(--shadow-color) !important;
+}
+
+/* Bootstrap Button Overrides */
+.btn-primary {
+    background-color: var(--neo-blue) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-warning {
+    background-color: var(--neo-yellow) !important;
+    color: #111111 !important;
+}
+
+.btn-success {
+    background-color: var(--neo-mint) !important;
+    color: #111111 !important;
+}
+
+.btn-danger {
+    background-color: var(--neo-coral) !important;
+    color: #111111 !important;
+}
+
+.btn-secondary {
+    background-color: var(--surface-card) !important;
+    color: var(--text-primary) !important;
+}
+
+.btn-outline-primary {
+    background-color: var(--surface-card) !important;
+    color: var(--neo-blue) !important;
+}
+
+.btn-outline-danger {
+    background-color: var(--surface-card) !important;
+    color: #DC2626 !important;
+}
+
+.btn-outline-secondary {
+    background-color: var(--surface-card) !important;
+    color: var(--text-primary) !important;
+}
+
+/* ==========================================================================
+   Semantic Badges & Tags
+   ========================================================================== */
+.badge-neo {
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 0.35rem 0.65rem;
+    box-shadow: var(--shadow-badge);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.badge-neo-pill {
+    border-radius: 9999px;
+}
+
+.badge-neo-mint {
+    background-color: var(--neo-mint) !important;
+    color: #111111 !important;
+}
+
+.badge-neo-amber {
+    background-color: var(--neo-amber) !important;
+    color: #111111 !important;
+}
+
+.badge-neo-coral {
+    background-color: var(--neo-coral) !important;
+    color: #111111 !important;
+}
+
+.badge-neo-lilac {
+    background-color: var(--neo-lilac) !important;
+    color: #111111 !important;
+}
+
+.badge-neo-yellow {
+    background-color: var(--neo-yellow) !important;
+    color: #111111 !important;
+}
+
+.badge-neo-blue {
+    background-color: var(--neo-blue) !important;
+    color: #FFFFFF !important;
+}
+
+.badge-neo-white {
+    background-color: var(--surface-card) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* ==========================================================================
+   Inputs & Forms
+   ========================================================================== */
+.form-control, .form-select {
+    border: var(--border-width) solid var(--border-color) !important;
+    border-radius: 6px !important;
+    background-color: var(--surface-card) !important;
+    color: var(--text-primary) !important;
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding: 0.65rem 0.95rem;
+    box-shadow: none !important;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+    border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .form-control::placeholder {
+    color: #94a3b8 !important;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+    box-shadow: 3px 3px 0px var(--shadow-color) !important;
+    transform: translate(-1px, -1px);
+    outline: none !important;
+}
+
+[data-theme="dark"] .form-control:focus,
+[data-theme="dark"] .form-select:focus {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+    border-color: var(--border-color) !important;
+    box-shadow: 3px 3px 0px var(--shadow-color) !important;
+}
+
+.form-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    margin-bottom: 0.35rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.form-text, .help-block {
+    color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Navbar
+   ========================================================================== */
+.navbar-neo {
+    background-color: var(--surface-card);
+    border-bottom: 3px solid var(--border-color);
+    padding: 0.85rem 0;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+[data-theme="dark"] .navbar-neo {
+    background-color: #0d1527;
+}
+
+.navbar-neo .navbar-brand {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 1.45rem;
+    color: var(--text-primary) !important;
+    letter-spacing: -0.04em;
+    display: inline-flex;
+    align-items: center;
+}
+
+.brand-badge {
+    background-color: var(--neo-yellow);
+    color: #111111;
+    border: 2px solid var(--border-color);
+    box-shadow: 2px 2px 0px var(--shadow-color);
+    padding: 0.1rem 0.45rem;
+    border-radius: 4px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    margin-left: 0.5rem;
+    font-weight: 700;
+}
+
+.navbar-neo .nav-link {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text-primary) !important;
+    padding: 0.4rem 0.85rem !important;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    transition: all 0.15s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.navbar-neo .nav-link:hover {
+    background-color: var(--neo-yellow);
+    color: #111111 !important;
+    border-color: var(--border-color);
+    box-shadow: 2px 2px 0px var(--shadow-color);
+    transform: translate(-1px, -1px);
+}
+
+.navbar-neo .nav-link.active {
+    background-color: var(--border-color);
+    color: var(--bg-canvas) !important;
+    border-color: var(--border-color);
+    box-shadow: 2px 2px 0px var(--neo-yellow);
+}
+
+[data-theme="dark"] .navbar-neo .nav-link.active {
+    background-color: var(--neo-yellow);
+    color: #111111 !important;
+    border-color: var(--border-color);
+    box-shadow: 2px 2px 0px var(--shadow-color);
+}
+
+/* Time Credits Badge in Navbar */
+.credit-badge-neo {
+    background-color: var(--neo-yellow);
+    color: #111111 !important;
+    border: var(--border-width) solid var(--border-color);
+    border-radius: 9999px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 0.875rem;
+    padding: 0.45rem 1rem;
+    box-shadow: var(--shadow-btn);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    text-decoration: none;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.credit-badge-neo:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px var(--shadow-color);
+    color: #111111 !important;
+}
+
+.credit-badge-neo:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px var(--shadow-color);
+}
+
+/* User Dropdown */
+.dropdown-menu {
+    background-color: var(--surface-card) !important;
+    border: var(--border-width) solid var(--border-color) !important;
+    border-radius: 8px !important;
+    box-shadow: var(--shadow-card) !important;
+    padding: 0.5rem !important;
+    color: var(--text-primary) !important;
+}
+
+.dropdown-item {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border-radius: 4px;
+    padding: 0.5rem 0.85rem;
+    color: var(--text-primary) !important;
+    transition: background-color 0.1s ease, color 0.1s ease;
+}
+
+.dropdown-item:hover {
+    background-color: var(--neo-yellow) !important;
+    color: #111111 !important;
+}
+
+.dropdown-divider {
+    border-color: var(--border-color) !important;
+    opacity: 1;
+}
+
+/* ==========================================================================
+   Chunky Tabs
+   ========================================================================== */
+.nav-pills-neo {
+    gap: 0.5rem;
+}
+
+.nav-pills-neo .nav-link {
+    background-color: var(--surface-card);
+    color: var(--text-primary);
+    border: var(--border-width) solid var(--border-color);
+    border-radius: 6px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+    padding: 0.65rem 1.25rem;
+    box-shadow: var(--shadow-btn);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-pills-neo .nav-link:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px var(--shadow-color);
+    background-color: var(--surface-card-subtle);
+}
+
+.nav-pills-neo .nav-link.active {
+    background-color: var(--border-color) !important;
+    color: var(--bg-canvas) !important;
+    box-shadow: 4px 4px 0px var(--neo-yellow) !important;
+}
+
+[data-theme="dark"] .nav-pills-neo .nav-link.active {
+    background-color: var(--neo-yellow) !important;
+    color: #111111 !important;
+    border-color: var(--border-color) !important;
+    box-shadow: 4px 4px 0px var(--shadow-color) !important;
+}
+
+/* ==========================================================================
+   Alert Flash Messages
+   ========================================================================== */
+.alert {
+    border: var(--border-width) solid var(--border-color) !important;
+    border-radius: 8px !important;
+    box-shadow: var(--shadow-card) !important;
+    color: #111111 !important;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    padding: 0.85rem 1.25rem;
+}
+
+.alert-success {
+    background-color: var(--neo-mint) !important;
+}
+
+.alert-warning {
+    background-color: var(--neo-amber) !important;
+}
+
+.alert-danger {
+    background-color: var(--neo-coral) !important;
+}
+
+.alert-info {
+    background-color: var(--neo-lilac) !important;
+}
+
+/* ==========================================================================
+   Components: Step Box, Clamp, Footer, Breadcrumbs, Avatar, Tables
+   ========================================================================== */
+.step-number-box {
+    width: 52px;
+    height: 52px;
+    border: var(--border-width) solid var(--border-color);
+    border-radius: 6px;
+    box-shadow: 3px 3px 0px var(--shadow-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+    color: #111111;
+}
+
+.clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+footer.footer-neo {
+    background-color: var(--surface-card);
+    border-top: 3px solid var(--border-color);
+    padding: 2.5rem 0 2rem;
+    margin-top: auto;
+    color: var(--text-primary);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+[data-theme="dark"] footer.footer-neo {
+    background-color: #0d1527;
+}
+
+footer.footer-neo a {
+    color: var(--text-primary);
+    text-decoration: underline;
+    font-weight: 600;
+}
+
+footer.footer-neo a:hover {
+    background-color: var(--neo-yellow);
+    color: #111111;
+}
+
+/* Breadcrumbs */
+.breadcrumb {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+}
+
+.breadcrumb a {
+    color: var(--text-primary);
+    text-decoration: underline;
+}
+
+.breadcrumb a:hover {
+    background-color: var(--neo-yellow);
+    color: #111111;
+}
+
+[data-theme="dark"] .breadcrumb-item.active {
+    color: var(--text-muted) !important;
+}
+
+/* Avatar Box */
+.avatar-neo {
+    border: var(--border-width) solid var(--border-color);
+    box-shadow: 3px 3px 0px var(--shadow-color);
+    object-fit: cover;
+}
+
+/* Neobrutalist Table */
+.table-neo {
+    border: var(--border-width) solid var(--border-color) !important;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: var(--surface-card);
+}
+
+.table-neo thead th {
+    background-color: var(--neo-yellow) !important;
+    color: #111111 !important;
+    border-bottom: var(--border-width) solid var(--border-color) !important;
+    border-right: 1.5px solid var(--border-color);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.03em;
+    padding: 0.75rem 1rem;
+}
+
+.table-neo thead th:last-child {
+    border-right: none;
+}
+
+.table-neo tbody td {
+    background-color: var(--surface-card);
+    color: var(--text-primary);
+    border-bottom: 1.5px solid var(--border-color);
+    border-right: 1.5px solid var(--border-color);
+    padding: 0.85rem 1rem;
+    vertical-align: middle;
+}
+
+.table-neo tbody td:last-child {
+    border-right: none;
+}
+
+.table-neo tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.table-neo tbody tr:hover td {
+    background-color: var(--surface-card-subtle);
+}
+
+[data-theme="dark"] .table-neo tbody tr:hover td {
+    background-color: #24344d;
+}
+
+/* Compatibility aliases */
+.badge-offering {
+    background-color: var(--neo-mint) !important;
+    color: #111111 !important;
+    border: 2px solid var(--border-color) !important;
+    border-radius: 9999px !important;
+    font-family: 'Space Mono', monospace !important;
+    font-weight: 700 !important;
+    box-shadow: var(--shadow-badge) !important;
+    padding: 0.35rem 0.65rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.25rem !important;
+}
+
+.badge-requesting {
+    background-color: var(--neo-amber) !important;
+    color: #111111 !important;
+    border: 2px solid var(--border-color) !important;
+    border-radius: 9999px !important;
+    font-family: 'Space Mono', monospace !important;
+    font-weight: 700 !important;
+    box-shadow: var(--shadow-badge) !important;
+    padding: 0.35rem 0.65rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.25rem !important;
+}
+
+.badge-tag {
+    background-color: var(--surface-card) !important;
+    color: var(--text-primary) !important;
+    border: 2px solid var(--border-color) !important;
+    border-radius: 6px !important;
+    font-family: 'Space Mono', monospace !important;
+    font-weight: 700 !important;
+    box-shadow: var(--shadow-badge) !important;
+    padding: 0.3rem 0.6rem !important;
+}
+
+.btn-primary-saas {
+    background-color: var(--neo-blue) !important;
+    color: #FFFFFF !important;
+    border: var(--border-width) solid var(--border-color) !important;
+    box-shadow: var(--shadow-btn) !important;
+}
+
+.btn-secondary-saas {
+    background-color: var(--surface-card) !important;
+    color: var(--text-primary) !important;
+    border: var(--border-width) solid var(--border-color) !important;
+    box-shadow: var(--shadow-btn) !important;
+}
+
+/* ==========================================================================
+   Dark Mode Specific Utility Overrides
+   ========================================================================== */
+[data-theme="dark"] .text-dark {
+    color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .text-muted {
+    color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .text-secondary {
+    color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .bg-white {
+    background-color: var(--surface-card) !important;
+    color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .bg-light {
+    background-color: var(--surface-card-subtle) !important;
+    color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .border-dark {
+    border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .border {
+    border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .border-top {
+    border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .border-bottom {
+    border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] code {
+    background-color: #0f172a !important;
+    color: var(--neo-yellow) !important;
+    border: 1px solid var(--border-color);
+    padding: 0.15rem 0.35rem;
+    border-radius: 4px;
+}
+
+/* Ensure bright accent badges/headers force dark #111111 text in Dark Mode */
+[data-theme="dark"] .badge-neo-yellow,
+[data-theme="dark"] .badge-neo-mint,
+[data-theme="dark"] .badge-neo-amber,
+[data-theme="dark"] .badge-neo-coral,
+[data-theme="dark"] .badge-neo-lilac,
+[data-theme="dark"] .badge-offering,
+[data-theme="dark"] .badge-requesting,
+[data-theme="dark"] .brand-badge,
+[data-theme="dark"] .credit-badge-neo,
+[data-theme="dark"] .alert,
+[data-theme="dark"] .step-number-box,
+[data-theme="dark"] [style*="var(--neo-yellow)"],
+[data-theme="dark"] [style*="var(--neo-mint)"],
+[data-theme="dark"] [style*="var(--neo-amber)"],
+[data-theme="dark"] [style*="var(--neo-coral)"],
+[data-theme="dark"] [style*="var(--neo-lilac)"],
+[data-theme="dark"] [style*="var(--neo-yellow)"] .text-dark,
+[data-theme="dark"] [style*="var(--neo-mint)"] .text-dark,
+[data-theme="dark"] [style*="var(--neo-amber)"] .text-dark,
+[data-theme="dark"] [style*="var(--neo-coral)"] .text-dark,
+[data-theme="dark"] [style*="var(--neo-lilac)"] .text-dark,
+[data-theme="dark"] [style*="var(--neo-yellow)"] h1,
+[data-theme="dark"] [style*="var(--neo-yellow)"] h2,
+[data-theme="dark"] [style*="var(--neo-yellow)"] h3,
+[data-theme="dark"] [style*="var(--neo-yellow)"] h4,
+[data-theme="dark"] [style*="var(--neo-yellow)"] h5,
+[data-theme="dark"] [style*="var(--neo-yellow)"] h6,
+[data-theme="dark"] [style*="var(--neo-mint)"] h1,
+[data-theme="dark"] [style*="var(--neo-mint)"] h2,
+[data-theme="dark"] [style*="var(--neo-mint)"] h3,
+[data-theme="dark"] [style*="var(--neo-mint)"] h4,
+[data-theme="dark"] [style*="var(--neo-mint)"] h5,
+[data-theme="dark"] [style*="var(--neo-mint)"] h6,
+[data-theme="dark"] [style*="var(--neo-amber)"] h1,
+[data-theme="dark"] [style*="var(--neo-amber)"] h2,
+[data-theme="dark"] [style*="var(--neo-amber)"] h3,
+[data-theme="dark"] [style*="var(--neo-amber)"] h4,
+[data-theme="dark"] [style*="var(--neo-amber)"] h5,
+[data-theme="dark"] [style*="var(--neo-amber)"] h6,
+[data-theme="dark"] [style*="var(--neo-coral)"] h1,
+[data-theme="dark"] [style*="var(--neo-coral)"] h2,
+[data-theme="dark"] [style*="var(--neo-coral)"] h3,
+[data-theme="dark"] [style*="var(--neo-coral)"] h4,
+[data-theme="dark"] [style*="var(--neo-coral)"] h5,
+[data-theme="dark"] [style*="var(--neo-coral)"] h6,
+[data-theme="dark"] [style*="var(--neo-lilac)"] h1,
+[data-theme="dark"] [style*="var(--neo-lilac)"] h2,
+[data-theme="dark"] [style*="var(--neo-lilac)"] h3,
+[data-theme="dark"] [style*="var(--neo-lilac)"] h4,
+[data-theme="dark"] [style*="var(--neo-lilac)"] h5,
+[data-theme="dark"] [style*="var(--neo-lilac)"] h6,
+[data-theme="dark"] [style*="var(--neo-yellow)"] p,
+[data-theme="dark"] [style*="var(--neo-mint)"] p,
+[data-theme="dark"] [style*="var(--neo-amber)"] p,
+[data-theme="dark"] [style*="var(--neo-coral)"] p,
+[data-theme="dark"] [style*="var(--neo-lilac)"] p,
+[data-theme="dark"] [style*="var(--neo-yellow)"] span,
+[data-theme="dark"] [style*="var(--neo-mint)"] span,
+[data-theme="dark"] [style*="var(--neo-amber)"] span,
+[data-theme="dark"] [style*="var(--neo-coral)"] span,
+[data-theme="dark"] [style*="var(--neo-lilac)"] span,
+[data-theme="dark"] [style*="var(--neo-yellow)"] i,
+[data-theme="dark"] [style*="var(--neo-mint)"] i,
+[data-theme="dark"] [style*="var(--neo-amber)"] i,
+[data-theme="dark"] [style*="var(--neo-coral)"] i,
+[data-theme="dark"] [style*="var(--neo-lilac)"] i,
+[data-theme="dark"] [style*="var(--neo-yellow)"] strong,
+[data-theme="dark"] [style*="var(--neo-mint)"] strong,
+[data-theme="dark"] [style*="var(--neo-amber)"] strong,
+[data-theme="dark"] [style*="var(--neo-coral)"] strong,
+[data-theme="dark"] [style*="var(--neo-lilac)"] strong {
+    color: #111111 !important;
+}
+
+[data-theme="dark"] [style*="var(--neo-yellow)"] .text-muted,
+[data-theme="dark"] [style*="var(--neo-mint)"] .text-muted,
+[data-theme="dark"] [style*="var(--neo-amber)"] .text-muted,
+[data-theme="dark"] [style*="var(--neo-coral)"] .text-muted,
+[data-theme="dark"] [style*="var(--neo-lilac)"] .text-muted {
+    color: #333333 !important;
+}

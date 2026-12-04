@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Skills - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom border-2 border-dark">
+        <div>
+            <h2 class="fw-bold mb-1">BROWSE COMMUNITY SKILLS</h2>
+            <p class="text-muted fw-semibold mb-0">Discover skills offered by members and skills our community is seeking.</p>
+        </div>
+        <div>
+            {% if user.is_authenticated %}
+                <a href="{% url 'listings:create' %}" class="btn btn-neo-yellow">
+                    <i class="bi bi-plus-circle me-1"></i>POST A SKILL
+                </a>
+            {% else %}
+                <a href="{% url 'users:register' %}" class="btn btn-neo-yellow">
+                    <i class="bi bi-person-plus-fill me-1"></i>SIGN UP TO SWAP SKILLS
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+            <div class="neo-card h-100 p-4 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="badge-neo badge-neo-mint">OFFERING</span>
+                    <span class="font-mono small fw-bold"><i class="bi bi-clock me-1"></i>1 HR</span>
+                </div>
+                <h5 class="fw-bold mb-2">Web Development &amp; Python Mentoring</h5>
+                <p class="text-muted fw-semibold small mb-3">Learn Django, REST APIs, or frontend debugging with 1-on-1 community pairing.</p>
+                <div class="border-top border-2 border-dark pt-3 d-flex align-items-center justify-content-between mt-auto">
+                    <span class="fw-bold small font-mono"><i class="bi bi-person-circle text-dark me-1"></i>Community Member</span>
+                    <a href="{% url 'listings:list' %}" class="btn btn-sm btn-neo-white">VIEW LISTINGS</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="neo-card h-100 p-4 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="badge-neo badge-neo-mint">OFFERING</span>
+                    <span class="font-mono small fw-bold"><i class="bi bi-clock me-1"></i>1 HR</span>
+                </div>
+                <h5 class="fw-bold mb-2">Conversational Spanish Practice</h5>
+                <p class="text-muted fw-semibold small mb-3">Practice natural speaking and vocabulary through weekly coffee chats.</p>
+                <div class="border-top border-2 border-dark pt-3 d-flex align-items-center justify-content-between mt-auto">
+                    <span class="fw-bold small font-mono"><i class="bi bi-person-circle text-dark me-1"></i>Community Member</span>
+                    <a href="{% url 'listings:list' %}" class="btn btn-sm btn-neo-white">VIEW LISTINGS</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="neo-card h-100 p-4 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="badge-neo badge-neo-amber">REQUESTING</span>
+                    <span class="font-mono small fw-bold"><i class="bi bi-clock me-1"></i>1 HR</span>
+                </div>
+                <h5 class="fw-bold mb-2">Acoustic Guitar Basics</h5>
+                <p class="text-muted fw-semibold small mb-3">Looking for someone to teach basic fingerpicking patterns and chord transitions.</p>
+                <div class="border-top border-2 border-dark pt-3 d-flex align-items-center justify-content-between mt-auto">
+                    <span class="fw-bold small font-mono"><i class="bi bi-person-circle text-dark me-1"></i>Community Member</span>
+                    <a href="{% url 'listings:list' %}" class="btn btn-sm btn-neo-white">VIEW LISTINGS</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Request Swap: {{ listing.title }} - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="mx-auto" style="max-width: 580px;">
+        <div class="neo-card overflow-hidden">
+            <!-- Header Strip -->
+            <div class="neo-card-header-strip d-flex align-items-center gap-3" style="background-color: var(--neo-yellow);">
+                <div class="p-2 bg-white border border-2 border-dark rounded shadow-sm">
+                    <i class="bi bi-arrow-left-right fs-4 text-dark"></i>
+                </div>
+                <div>
+                    <h3 class="h4 fw-bold mb-0 text-dark">PROPOSE SKILL SWAP</h3>
+                    <p class="small text-dark mb-0 fw-semibold">
+                        Exchange time with <strong>{{ listing.user.username }}</strong> for "<strong>{{ listing.title|truncatechars:30 }}</strong>".
+                    </p>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="p-4 p-md-5">
+                <!-- Balance & Escrow Info Banner -->
+                <div class="neo-card p-3 mb-4 bg-light d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="small text-uppercase fw-bold text-muted d-block font-mono">YOUR BALANCE</span>
+                        <span class="fs-5 fw-bold text-dark font-mono">
+                            <i class="bi bi-clock-history me-1"></i>{{ user.time_credits }} HRS
+                        </span>
+                    </div>
+                    <span class="badge-neo badge-neo-lilac font-mono">
+                        <i class="bi bi-shield-lock-fill me-1"></i>ATOMIC ESCROW
+                    </span>
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form|crispy }}
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top border-2 border-dark">
+                        <a href="{% url 'listings:detail' listing.pk %}" class="btn btn-neo-white">
+                            CANCEL
+                        </a>
+                        <button type="submit" class="btn btn-neo-yellow">
+                            <i class="bi bi-send-fill me-1"></i>SEND PROPOSAL
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

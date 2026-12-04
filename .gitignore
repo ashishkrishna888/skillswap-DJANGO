@@ -1,0 +1,20 @@
+*.py[cod]
+__pycache__/
+.venv/
+db.sqlite3
+*.sqlite3
+.env
+.DS_Store
+Thumbs.db
+*.log
+
+# Media uploads (keep directory structure)
+/media/*
+!/media/profiles/
+/media/profiles/*
+!/media/profiles/.gitkeep
+
+# Local presentation/demo scripts & IDE files
+LIVE_DEMO_SCRIPT.md
+.vscode/
+.idea/

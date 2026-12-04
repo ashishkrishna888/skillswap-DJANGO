@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Review Swap with {{ reviewee.username }} - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="mx-auto" style="max-width: 580px;">
+        <div class="neo-card overflow-hidden">
+            <!-- Header Strip -->
+            <div class="neo-card-header-strip d-flex align-items-center gap-3" style="background-color: var(--neo-mint);">
+                <div class="p-2 bg-white border border-2 border-dark rounded shadow-sm">
+                    <i class="bi bi-star-fill fs-4 text-dark"></i>
+                </div>
+                <div>
+                    <h3 class="h4 fw-bold mb-0 text-dark">PEER REVIEW</h3>
+                    <p class="small text-dark mb-0 fw-semibold">
+                        Leave feedback for <strong>{{ reviewee.username }}</strong> on "<strong>{{ swap.listing.title|truncatechars:30 }}</strong>".
+                    </p>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="p-4 p-md-5">
+                <!-- Swap Summary Pill -->
+                <div class="neo-card p-3 mb-4 bg-light d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="small text-uppercase fw-bold text-muted d-block font-mono">EXCHANGE COMPLETED</span>
+                        <span class="fw-bold fs-6 text-dark font-mono">
+                            {{ swap.hours }} Hour{{ swap.hours|pluralize }} ({{ swap.hours }} Credit{{ swap.hours|pluralize }})
+                        </span>
+                    </div>
+                    <span class="badge-neo badge-neo-mint font-mono">
+                        <i class="bi bi-check-circle-fill me-1"></i>VERIFIED SWAP
+                    </span>
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form|crispy }}
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top border-2 border-dark">
+                        <a href="{% url 'transactions:my_swaps' %}" class="btn btn-neo-white">
+                            CANCEL
+                        </a>
+                        <button type="submit" class="btn btn-neo-yellow">
+                            <i class="bi bi-check-circle-fill me-1"></i>PUBLISH REVIEW
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

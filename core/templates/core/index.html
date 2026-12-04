@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+
+{% block title %}SkillSwap &bull; Community Time-Banking Platform{% endblock %}
+
+{% block content %}
+<!-- Neobrutalist Hero Section -->
+<section class="container py-5">
+    <div class="neo-card p-4 p-md-5 bg-white">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-7 text-center text-lg-start">
+                <div class="d-inline-flex mb-3">
+                    <span class="badge-neo badge-neo-yellow">
+                        <i class="bi bi-clock-history me-1"></i> TIME-BANKING SYSTEM
+                    </span>
+                    <span class="badge-neo badge-neo-mint ms-2">
+                        <i class="bi bi-check2-circle me-1"></i> ZERO CASH
+                    </span>
+                </div>
+                
+                <h1 class="display-3 fw-bold lh-1 mb-3 text-uppercase">
+                    Trade Skills, <br class="d-none d-md-inline">
+                    Not Money. <br>
+                    <span class="bg-warning px-2 border border-2 border-dark" style="box-shadow: 3px 3px 0px #111111;">1 Hour = 1 Hour.</span>
+                </h1>
+                
+                <p class="lead text-muted mb-4 pe-lg-4 fs-5" style="font-family: 'DM Sans', sans-serif;">
+                    SkillSwap is a community time-bank where currency is measured strictly in hours. 
+                    <strong>1 hour of your time equals 1 hour of someone else's time</strong>, regardless of the service. 
+                    New members start with <strong>3 complimentary Time Credits</strong>!
+                </p>
+                
+                <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3">
+                    {% if not user.is_authenticated %}
+                        <a href="{% url 'users:register' %}" class="btn btn-neo-yellow btn-lg">
+                            <i class="bi bi-gift-fill me-2"></i>START WITH 3 FREE HRS
+                        </a>
+                        <a href="{% url 'listings:browse' %}" class="btn btn-neo-blue btn-lg">
+                            <i class="bi bi-compass me-2"></i>BROWSE SKILLS
+                        </a>
+                    {% else %}
+                        <a href="{% url 'listings:browse' %}" class="btn btn-neo-blue btn-lg">
+                            <i class="bi bi-compass me-2"></i>BROWSE SKILLS
+                        </a>
+                        <a href="{% url 'listings:create' %}" class="btn btn-neo-yellow btn-lg">
+                            <i class="bi bi-plus-circle me-2"></i>POST A SKILL
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Reciprocity Rule Box -->
+            <div class="col-lg-5">
+                <div class="neo-card p-4 text-center bg-light" style="background-color: var(--bg-cream) !important;">
+                    <div class="d-inline-flex mb-3">
+                        <span class="badge-neo badge-neo-lilac">
+                            <i class="bi bi-arrow-repeat me-1"></i> THE GOLDEN RULE
+                        </span>
+                    </div>
+                    <h3 class="fw-bold mb-2">EQUAL VALUE EXCHANGE</h3>
+                    <p class="text-muted small mb-4">
+                        In traditional markets, money dictates access. In SkillSwap, everyone's hour holds identical exchange value.
+                    </p>
+
+                    <div class="d-flex justify-content-around align-items-center py-3 border border-2 border-dark rounded bg-white" style="box-shadow: 3px 3px 0px #111111;">
+                        <div>
+                            <div class="fs-4 fw-bold font-mono text-dark">1 HR</div>
+                            <div class="small fw-bold text-muted text-uppercase">Given</div>
+                        </div>
+                        <div class="fs-4 fw-bold text-dark">&rarr;</div>
+                        <div>
+                            <div class="fs-4 fw-bold font-mono text-success">1 CREDIT</div>
+                            <div class="small fw-bold text-muted text-uppercase">Earned</div>
+                        </div>
+                        <div class="fs-4 fw-bold text-dark">&rarr;</div>
+                        <div>
+                            <div class="fs-4 fw-bold font-mono text-dark">1 HR</div>
+                            <div class="small fw-bold text-muted text-uppercase">Received</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 p-2 bg-white border border-2 border-dark rounded small font-mono fw-bold">
+                        <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Instant 3 Credit Starting Grant
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3-Column "How It Works" Strip -->
+<section class="container pb-5">
+    <div class="text-center mb-4">
+        <span class="badge-neo badge-neo-blue mb-2">HOW IT WORKS</span>
+        <h2 class="display-6 fw-bold text-uppercase">Three Simple Steps</h2>
+        <p class="text-muted small col-md-6 mx-auto mb-0">
+            A frictionless, community-governed time-banking protocol.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Step 1 -->
+        <div class="col-md-4">
+            <div class="neo-card neo-card-hover h-100 p-4 text-center">
+                <div class="step-number-box bg-neo-mint mx-auto" style="background-color: var(--neo-mint) !important;">
+                    01
+                </div>
+                <h4 class="fw-bold text-uppercase mb-2">Offer a Skill</h4>
+                <p class="text-muted small mb-0">
+                    Post what you can share—Python programming, acoustic guitar, conversational Spanish, fitness coaching, or resume review.
+                </p>
+            </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="col-md-4">
+            <div class="neo-card neo-card-hover h-100 p-4 text-center">
+                <div class="step-number-box bg-neo-yellow mx-auto" style="background-color: var(--neo-yellow) !important;">
+                    02
+                </div>
+                <h4 class="fw-bold text-uppercase mb-2">Earn Time Credits</h4>
+                <p class="text-muted small mb-0">
+                    Help a peer for 1 hour. Once the exchange is verified by both parties, 1 Time Credit is deposited straight into your balance via escrow.
+                </p>
+            </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="col-md-4">
+            <div class="neo-card neo-card-hover h-100 p-4 text-center">
+                <div class="step-number-box bg-neo-lilac mx-auto" style="background-color: var(--neo-lilac) !important;">
+                    03
+                </div>
+                <h4 class="fw-bold text-uppercase mb-2">Learn Anything Free</h4>
+                <p class="text-muted small mb-0">
+                    Redeem your accumulated credits with any other member across the campus. No cash, no debt—only reciprocity.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Authenticated: Recommended Matches Row -->
+{% if user.is_authenticated and matches.has_matches %}
+<section class="container pb-5">
+    <div class="neo-card p-4 p-md-5 bg-white">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2 border-bottom border-2 border-dark pb-3">
+            <div>
+                <span class="badge-neo badge-neo-yellow mb-2">
+                    <i class="bi bi-stars me-1"></i> RECOMMENDED MATCHES
+                </span>
+                <h3 class="fw-bold text-uppercase mb-1">Tailored for Your Profile</h3>
+                <p class="text-muted small mb-0">
+                    Matched against your skills (offering: <strong>{{ user.skills_offered|default:"None listed" }}</strong> | seeking: <strong>{{ user.skills_wanted|default:"None listed" }}</strong>).
+                </p>
+            </div>
+            <a href="{% url 'listings:browse' %}" class="btn btn-neo-white btn-sm">
+                VIEW ALL SKILLS &rarr;
+            </a>
+        </div>
+
+        {% if matches.offers_for_you %}
+            <div class="mb-4">
+                <h5 class="fw-bold text-uppercase mb-3 d-flex align-items-center">
+                    <span class="badge-neo badge-neo-mint me-2">OFFERS</span>
+                    Skills You Want to Learn (Offered by Community)
+                </h5>
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                    {% for item in matches.offers_for_you %}
+                        <div class="col">
+                            <div class="neo-card neo-card-hover h-100 p-3 d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge-neo badge-neo-mint">OFFER</span>
+                                    <span class="badge-neo badge-neo-yellow font-mono">{{ item.estimated_hours }} HR{{ item.estimated_hours|pluralize }}</span>
+                                </div>
+                                <h5 class="fw-bold mb-1">
+                                    <a href="{% url 'listings:detail' item.pk %}" class="text-dark text-decoration-none">
+                                        {{ item.title }}
+                                    </a>
+                                </h5>
+                                <p class="small text-muted mb-3 flex-grow-1 clamp-2">{{ item.description }}</p>
+                                <div class="border-top border-2 border-dark pt-2 d-flex justify-content-between align-items-center mt-auto">
+                                    <span class="small font-mono fw-bold">
+                                        <i class="bi bi-person-fill me-1"></i>{{ item.user.username }}
+                                    </span>
+                                    <a href="{% url 'transactions:create_swap' item.pk %}" class="btn btn-neo-yellow btn-sm py-1 px-3">
+                                        REQUEST
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        {% if matches.requests_you_can_fulfill %}
+            <div>
+                <h5 class="fw-bold text-uppercase mb-3 d-flex align-items-center">
+                    <span class="badge-neo badge-neo-amber me-2">REQUESTS</span>
+                    Members Requesting Skills You Can Teach
+                </h5>
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                    {% for item in matches.requests_you_can_fulfill %}
+                        <div class="col">
+                            <div class="neo-card neo-card-hover h-100 p-3 d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge-neo badge-neo-amber">REQUEST</span>
+                                    <span class="badge-neo badge-neo-yellow font-mono">EARN {{ item.estimated_hours }} HR{{ item.estimated_hours|pluralize }}</span>
+                                </div>
+                                <h5 class="fw-bold mb-1">
+                                    <a href="{% url 'listings:detail' item.pk %}" class="text-dark text-decoration-none">
+                                        {{ item.title }}
+                                    </a>
+                                </h5>
+                                <p class="small text-muted mb-3 flex-grow-1 clamp-2">{{ item.description }}</p>
+                                <div class="border-top border-2 border-dark pt-2 d-flex justify-content-between align-items-center mt-auto">
+                                    <span class="small font-mono fw-bold">
+                                        <i class="bi bi-person-fill me-1"></i>{{ item.user.username }}
+                                    </span>
+                                    <a href="{% url 'listings:detail' item.pk %}" class="btn btn-neo-blue btn-sm py-1 px-3">
+                                        OFFER HELP
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

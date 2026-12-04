@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Edit Profile - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="mx-auto" style="max-width: 600px;">
+        <div class="neo-card overflow-hidden">
+            <!-- Header Strip -->
+            <div class="neo-card-header-strip d-flex align-items-center gap-3" style="background-color: var(--neo-lilac);">
+                <div class="p-2 bg-white border border-2 border-dark rounded shadow-sm">
+                    <i class="bi bi-person-gear fs-4 text-dark"></i>
+                </div>
+                <div>
+                    <h3 class="h4 fw-bold mb-0 text-dark">EDIT YOUR PROFILE</h3>
+                    <p class="small text-dark mb-0 fw-semibold">
+                        Keep your offered skills, learning goals, and bio up-to-date.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="p-4 p-md-5">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    {{ form|crispy }}
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top border-2 border-dark">
+                        <a href="{% url 'users:profile' %}" class="btn btn-neo-white">
+                            CANCEL
+                        </a>
+                        <button type="submit" class="btn btn-neo-yellow">
+                            <i class="bi bi-save me-1"></i>SAVE PROFILE
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
